@@ -1,13 +1,13 @@
 import time
 from pathlib import Path
-from otrec import Reconstruction, Recorder, Sinogram, ball_packing, viz
+from otrec import Reconstruction, Recorder, Sinogram, ball_packing, viz, metrics
 import numpy as np
 from tools import plot, astro_reconstruc
 
 #data
 extent=2.0
 radius=1.3
-device="gpu"
+device="cuda"
 #sdot reconstruction
 n_start=1250 #help = "shapes of the first stage, about" ),
 n=15000 # "shapes at the end" ),
@@ -45,16 +45,15 @@ print(f'astra reconstruction in {int(time.time()-start_astra)} seconds')
 start_sdot = time.time()
 print(f'-> start sdot reconstruction image shape', image.shape)
 
-rec = Reconstruction(sino, device=None if device == "default" else device, recorder=Recorder(record_every, verbose=True),)
+rec = Reconstruction(sino, device=device, recorder=Recorder(record_every, verbose=True))
 # BREAKPOINT HERE
 rec.multiscale(n_start, n,division, x_tol=move_tol,)
-
 rec.recorder.write_html(out_dir / "cloud.html",
     title=f"otrec 2D -- a packing of balls, {rec.nb_points} shapes, random start",
     truth_edges=viz.contours(image, sino.extent),
 )
 print(f'sdot reconstruction in {int(time.time()-start_sdot)} seconds')
-
+image_error = metrics.make_image_error(image, sino.extent, rec)
 
 # # tentative from IA
 #
