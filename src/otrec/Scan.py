@@ -172,16 +172,21 @@ class Scan:
         x = -E / 2 + E / n * ( np.arange( n ) + 0.5 )
         image[ x[ :, None ] ** 2 + x[ None, : ] ** 2 <= radius ** 2 ] = 0.0
         outside = project_image( image, E, directions, n )[ :, W:W + nb_bins ]
+        return self._with( self._outside_subtracted( outside, sino, nb_bins ) )
 
-        # onto the views of the scan: a view at t + pi is the one at t mirrored; linear in the angle ( periodic over
-        # half a turn, with the mirror ), and in the position along the detector. ( Masses of bins -> line integrals )
+    def _outside_subtracted( self, outside, sino, nb_bins ):
+        """the estimate of the outside matter, `outside` [ nb_views, nb_bins ] on the down-sampled views, interpolated
+        onto the views of the scan and taken off them: a view at t + pi is the one at t mirrored; linear in the angle
+        ( periodic over half a turn, with the mirror ), and in the position along the detector. ( Masses of bins ->
+        line integrals )"""
         outside = outside / ( 2 / nb_bins )
+        bins = -1 + 2 / nb_bins * ( np.arange( nb_bins ) + 0.5 )
+        pixels = -1 + 2 / self.nb_pixels * ( np.arange( self.nb_pixels ) + 0.5 )
+        directions = sino.axes[ :, 0, : ]
         t = np.mod( np.arctan2( directions[ :, 1 ], directions[ :, 0 ] ), np.pi )
         order = np.argsort( t )
         t, outside = np.concatenate( [ t[ order ], [ t[ order[ 0 ] ] + np.pi ] ] ), np.concatenate( [ outside[ order ], outside[ order[ :1 ], ::-1 ] ] )
         t, outside = np.concatenate( [ [ t[ -2 ] - np.pi ], t ] ), np.concatenate( [ outside[ -2: -1, ::-1 ], outside ] )
-        bins = -1 + 2 / nb_bins * ( np.arange( nb_bins ) + 0.5 )
-        pixels = -1 + 2 / self.nb_pixels * ( np.arange( self.nb_pixels ) + 0.5 )
         values = self.values.copy()
         for i, angle in enumerate( self.angles ):
             u = np.mod( angle, 2 * np.pi )
@@ -191,7 +196,7 @@ class Scan:
             f = ( u - t[ j - 1 ] ) / ( t[ j ] - t[ j - 1 ] )
             row = ( 1 - f ) * outside[ j - 1 ] + f * outside[ j ]
             values[ i ] -= np.interp( -pixels if behind else pixels, bins, row )
-        return self._with( values )
+        return values
 
     def moments_matched( self ):
         """the first two conditions of Helgason and Ludwig: the projections of the disk have the same MASS in every view, and
