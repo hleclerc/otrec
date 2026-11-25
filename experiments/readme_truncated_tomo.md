@@ -10,3 +10,5 @@ troncature est-elle latérale (l'objet dépasse le champ du détecteur) ou angul
 
 les corrections physiques du détecteur (dark/flat, beam hardening, anneaux)
 et les opérations qui supposent que l'objet est entièrement visible dans le champ (alignement, centrage, masse totale constante).
+
+To resume this session: tau --session 8d64e48de29d407b9d2b78de39eaa4f7
