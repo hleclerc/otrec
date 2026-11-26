@@ -214,3 +214,9 @@ Sinogramme tronqué tel quel, shapes confinées au disque du champ. Ce qu'on obs
 - **L'annulus 1 → 1.2 est reconstruit approximativement** : c'est la zone la moins déterminée de l'image (chaque shape n'est vue que par une partie des vues), mais c'est de la masse réelle au bon endroit, pas de la masse inventée.
 - **Seul l'annulus au-delà de 1.2 est abandonné** (estimé et retiré du sinogramme) ; le champ est propre.
 - **Le meilleur des trois traitements sur les trois métriques** (field 0.787, image 1.020, residual 0.109), et l'écart avec `none` grandit quand l'objet grossit (−29 % / −36 % à object = 1.6).
+
+NB: 
+en tomographie classique : librairies python pour 
+- https://astra-toolbox.com/docs/geom2d.html (version gpu)
+- https://github.com/matteo-ronchetti/torch-radon (version gpu)
+ 
